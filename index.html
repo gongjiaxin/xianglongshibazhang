@@ -190,66 +190,53 @@ footer{text-align:center;padding:60px 0 34px;color:#7d6c4e;font-size:14px;line-h
 @keyframes comboFlash{0%{opacity:0;transform:scale(.55)}30%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(1.3)}}
 body.shake{animation:shake .28s}
 @keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-4px,-2px)}}
-/* ── 开场动画：真气汇聚 · 十八掌连击 · 掌名砸落（约4秒）── */
+/* ── 开场动画：金龙腾云 · 十八掌连击 · 掌名砸落（约4秒）──
+   注意：必须用 #intro 选择器。页面正文有 <p class="intro">，类名 .intro 已被占用，
+   误用 .intro 会让正文段落变成全屏黑底固定层，动画结束后黑屏不消失。 */
 body.intro-lock{overflow:hidden}
-.intro{position:fixed;inset:0;z-index:9999;background:#060402;overflow:hidden;
+#intro{position:fixed;inset:0;z-index:9999;background:#060402;overflow:hidden;
   display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
-.intro.out{opacity:0;pointer-events:none}
-.intro-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-.intro-glow{position:absolute;left:50%;top:50%;width:72vmax;height:72vmax;z-index:0;opacity:0;
-  transform:translate(-50%,-50%);
-  background:radial-gradient(circle,rgba(217,179,108,.20) 0%,rgba(192,57,43,.07) 45%,transparent 70%)}
-.intro.play .intro-glow{animation:glowPulse 2.4s ease-in-out infinite}
-@keyframes glowPulse{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}}
-.intro-inner{position:relative;z-index:2;width:100%;padding:0 16px;text-align:center;pointer-events:none}
-.intro-stage{display:grid;place-items:center;height:clamp(170px,40vmin,400px)}
-.intro-dragon{grid-area:1/1;font-size:clamp(150px,36vmin,380px);font-weight:900;line-height:1;color:var(--gold);opacity:0;
-  text-shadow:0 0 24px rgba(217,179,108,.95),0 0 80px rgba(217,179,108,.55),0 0 150px rgba(192,57,43,.45)}
-.intro.play .intro-dragon{animation:dragonIn .95s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes dragonIn{
-  0%{opacity:0;transform:scale(2.8) rotate(-8deg);filter:blur(26px)}
-  55%{opacity:1;transform:scale(.94);filter:blur(0)}
-  75%{transform:scale(1.04)}
-  100%{opacity:1;transform:scale(1);filter:blur(0)}
-}
-.intro.phase-moves .intro-dragon{animation:dragonDim .3s ease forwards}
-@keyframes dragonDim{from{opacity:1;transform:scale(1);filter:blur(0)}to{opacity:.14;transform:scale(1.55);filter:blur(8px)}}
-.intro.phase-moves .intro-stage{animation:stageJitter .16s linear infinite}
-@keyframes stageJitter{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-2px)}}
-.intro-move{grid-area:1/1;font-size:clamp(40px,9vmin,90px);font-weight:900;letter-spacing:.06em;color:#f7ecd2;opacity:0;
+#intro.out{opacity:0;pointer-events:none}
+#introCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#intro .fx-inner{position:relative;z-index:4;width:100%;padding:0 16px;text-align:center;pointer-events:none}
+#intro .fx-move{position:absolute;left:0;right:0;top:calc(50% - clamp(32px,7.5vmin,75px));height:clamp(64px,15vmin,150px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(44px,11vmin,110px);font-weight:900;letter-spacing:.1em;line-height:1;color:#f7ecd2;opacity:0;
   text-shadow:0 0 26px rgba(217,179,108,.9),0 0 60px rgba(192,57,43,.5)}
-.intro-move.flash{animation:moveFlash .14s ease-out}
-@keyframes moveFlash{0%{opacity:0;transform:scale(1.7)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
-.intro-title{font-size:clamp(48px,11vmin,128px);font-weight:900;letter-spacing:.08em;line-height:1.15;
+#intro .fx-move.flash{animation:moveFlash .13s ease-out}
+@keyframes moveFlash{0%{opacity:0;transform:scale(1.9) rotate(-4deg)}35%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.86)}}
+#intro.phase-moves .fx-inner{animation:fxJitter .14s linear infinite}
+@keyframes fxJitter{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,-2px)}}
+#intro .fx-title{font-size:clamp(48px,11vmin,128px);font-weight:900;letter-spacing:.08em;line-height:1.15;
   color:var(--paper);opacity:0;margin-top:6px;
   text-shadow:0 0 40px rgba(217,179,108,.55),0 0 100px rgba(192,57,43,.35)}
-.intro-title .hl{color:var(--gold)}
-.intro.phase-title .intro-title{animation:titleSlam .6s cubic-bezier(.2,1.3,.3,1) forwards}
+#intro .fx-title .hl{color:var(--gold)}
+#intro.phase-title .fx-title{animation:titleSlam .6s cubic-bezier(.2,1.3,.3,1) forwards}
 @keyframes titleSlam{
   0%{opacity:0;transform:scale(3.4);filter:blur(16px);letter-spacing:.55em}
   55%{opacity:1;transform:scale(.95);filter:blur(0);letter-spacing:.08em}
   75%{transform:scale(1.03)}
   100%{opacity:1;transform:scale(1);filter:blur(0)}
 }
-.intro-sub{margin-top:16px;font-size:clamp(12px,2.8vmin,16px);letter-spacing:.5em;text-indent:.5em;color:var(--paper-dim);opacity:0}
-.intro.phase-title .intro-sub{animation:subIn .6s .3s ease forwards}
+#intro .fx-sub{margin-top:16px;font-size:clamp(12px,2.8vmin,16px);letter-spacing:.5em;text-indent:.5em;color:var(--paper-dim);opacity:0}
+#intro.phase-title .fx-sub{animation:subIn .6s .3s ease forwards}
 @keyframes subIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-.intro.phase-title .intro-inner{animation:introShake .45s .06s cubic-bezier(.36,.07,.19,.97)}
+#intro.phase-title .fx-inner{animation:introShake .45s .06s cubic-bezier(.36,.07,.19,.97)}
 @keyframes introShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-11px,7px)}30%{transform:translate(10px,-8px)}45%{transform:translate(-8px,-5px)}60%{transform:translate(7px,6px)}75%{transform:translate(-5px,3px)}90%{transform:translate(3px,-2px)}}
-.intro-ring{position:absolute;left:50%;top:50%;width:34vmax;height:34vmax;border:2px solid rgba(240,214,150,.85);
+#intro .fx-ring{position:absolute;left:50%;top:50%;width:34vmax;height:34vmax;border:2px solid rgba(240,214,150,.85);
   border-radius:50%;transform:translate(-50%,-50%) scale(0);opacity:0;z-index:2;pointer-events:none}
-.intro.phase-title .intro-ring{animation:ringOut .9s ease-out forwards}
-.intro.phase-title .intro-ring.r2{animation-delay:.15s;border-color:rgba(192,57,43,.7)}
+#intro.phase-title .fx-ring{animation:ringOut .9s ease-out forwards}
+#intro.phase-title .fx-ring.r2{animation-delay:.15s;border-color:rgba(192,57,43,.7)}
 @keyframes ringOut{0%{opacity:.95;transform:translate(-50%,-50%) scale(.02)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-.intro-flash{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;
+#intro .fx-flash{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;
   background:radial-gradient(circle at 50% 50%,#fff7e0 0%,rgba(240,205,130,.75) 30%,rgba(192,57,43,.25) 55%,transparent 75%)}
-.intro.phase-title .intro-flash{animation:flashOut .55s ease-out forwards}
+#intro.phase-title .fx-flash{animation:flashOut .55s ease-out forwards}
 @keyframes flashOut{0%{opacity:0}15%{opacity:.95}100%{opacity:0}}
-.intro-skip{position:absolute;right:18px;bottom:26px;z-index:4;font-size:13px;color:#8a795a;
+#intro .fx-skip{position:absolute;right:18px;bottom:26px;z-index:5;font-size:13px;color:#8a795a;
   letter-spacing:.25em;text-indent:.25em;padding:8px 16px;border:1px solid rgba(138,121,90,.4);
   border-radius:999px;transition:.25s;cursor:pointer}
-.intro-skip:hover{color:var(--gold);border-color:var(--gold)}
-@media (prefers-reduced-motion:reduce){.intro{display:none}}
+#intro .fx-skip:hover{color:var(--gold);border-color:var(--gold)}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
 @media (max-width:560px){
   header{padding:44px 0 18px}
   .intro{font-size:15px}
@@ -263,24 +250,20 @@ body.intro-lock{overflow:hidden}
 </head>
 <body>
 
-<!-- ═══ 开场动画：真气汇聚 · 十八掌连击（每次访问播放，约4秒，点击任意处跳过）═══ -->
-<div class="intro" id="intro">
-  <canvas class="intro-canvas" id="introCanvas"></canvas>
-  <div class="intro-glow"></div>
-  <div class="intro-ring"></div>
-  <div class="intro-ring r2"></div>
-  <div class="intro-flash"></div>
-  <div class="intro-inner">
-    <div class="intro-stage">
-      <div class="intro-dragon">龍</div>
-      <div class="intro-move" id="introMove"></div>
-    </div>
-    <h2 class="intro-title">降<span class="hl">龍</span>十八掌</h2>
-    <div class="intro-sub">丐帮嫡传 · 刚猛天下第一</div>
+<!-- ═══ 开场动画：金龙腾云 · 十八掌连击 · 掌名砸落（每次访问播放，约4秒，点击任意处跳过）═══ -->
+<div id="intro">
+  <canvas id="introCanvas"></canvas>
+  <div class="fx-ring"></div>
+  <div class="fx-ring r2"></div>
+  <div class="fx-flash"></div>
+  <div class="fx-inner">
+    <div class="fx-move" id="introMove"></div>
+    <h2 class="fx-title">降<span class="hl">龍</span>十八掌</h2>
+    <div class="fx-sub">丐帮嫡传 · 刚猛天下第一</div>
   </div>
-  <div class="intro-skip">跳 过 ›</div>
+  <div class="fx-skip">跳 过 ›</div>
 </div>
-<noscript><style>.intro{display:none}</style></noscript>
+<noscript><style>#intro{display:none}</style></noscript>
 
 <div class="mist mist-1"></div>
 <div class="mist mist-2"></div>
@@ -632,116 +615,354 @@ function play18(){
   }, 240);
 }
 
-/* ═══ 开场动画：真气汇聚 · 十八掌连击 · 掌名砸落（约4秒）═══
-   每次访问播放；点击任意处可跳过；系统开启"减少动态效果"时自动跳过 */
+/* ═══ 开场动画：金龙腾云 · 十八掌连击 · 掌名砸落（约4秒）═══
+   每次访问播放；点击任意处可跳过；系统开启"减少动态效果"时自动跳过。
+   龙由 Canvas 实时绘制：沿 Catmull-Rom 样条轨迹飞行（穿云入场 → 绕月盘旋一周 → 右上冲天而去），
+   身体各节按弧长依次落在轨迹上并叠加正弦摆动形成"游动"感；尾迹与龙须持续迸发金色粒子。 */
 (function(){
   var intro = document.getElementById('intro');
   if (!intro) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    intro.remove(); return;
-  }
+  function kill(){ document.body.classList.remove('intro-lock'); if (intro.parentNode) intro.parentNode.removeChild(intro); }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { kill(); return; }
+  var cvs = document.getElementById('introCanvas'), ctx = cvs && cvs.getContext('2d');
+  if (!ctx || !ctx.ellipse) { kill(); return; }
   document.body.classList.add('intro-lock');
 
-  var cvs = document.getElementById('introCanvas');
-  var ctx = cvs.getContext('2d');
-  var W = 0, H = 0, parts = [], mode = 'gather', rafId = null, comboIv = null, timers = [];
+  var TAU = Math.PI * 2;
+  var W = 0, H = 0, S = 0, scale = 1, ox = 0, oy = 0;          /* 虚拟坐标 1000×1000 等比映射到屏幕 */
+  var skyGrad = null, moonGlow = null, moonBody = null, vig = null, mtImg = null;
+  var moonX = 0, moonY = 0, moonR = 0, headR = 0, gapPx = 0;
+  var stars = [], clouds = [], sparks = [];
+  var pathPts = [], cumLen = [], pathLen = 0, speed = 0;
+  var rafId = null, comboIv = null, timers = [], startTs = 0, finished = false;
 
-  function sizeCanvas(){
+  /* ── 可调参数 ── */
+  var FLIGHT = 3.4;                         /* 龙飞行时长（秒）*/
+  var N = 46, GAP = 20, HEAD_R = 30;        /* 身体节数 / 节距 / 头半径（虚拟单位）*/
+  /* 飞行轨迹路径点（虚拟坐标）：S 形入场 → 绕中心盘旋一周 → 右上冲天 */
+  var WAY = [[-250, 650], [80, 400], [280, 620], [500, 400],
+             [690, 500], [620, 690], [430, 670], [350, 500], [460, 320], [660, 350],
+             [840, 230], [1080, -40], [1320, -330]];
+  var FALLBACK = [['亢龙有悔'],['飞龙在天'],['见龙在田'],['鸿渐于陆'],['潜龙勿用'],['利涉大川'],['突如其来'],['震惊百里'],
+                  ['或跃在渊'],['双龙取水'],['鱼跃于渊'],['时乘六龙'],['密云不雨'],['损则有孚'],['龙战于野'],['履霜冰至'],['羝羊触藩'],['神龙摆尾']];
+  var MOVE_LIST = (typeof MOVES !== 'undefined' && MOVES && MOVES.length) ? MOVES : FALLBACK;
+
+  /* ── 尺寸 ── */
+  function resize(){
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    cvs.width  = Math.floor(W * dpr);
-    cvs.height = Math.floor(H * dpr);
+    W = window.innerWidth; H = window.innerHeight; S = Math.min(W, H);
+    scale = Math.max(W, H) / 1000; ox = W / 2 - 500 * scale; oy = H / 2 - 500 * scale;
+    headR = HEAD_R * scale; gapPx = GAP * scale;
+    cvs.width = Math.floor(W * dpr); cvs.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildSky(); buildPath();
   }
-  function makePart(){
-    var a = Math.random() * Math.PI * 2;
-    var r = Math.max(W, H) * (0.5 + Math.random() * 0.7);
-    return { x: W / 2 + Math.cos(a) * r, y: H / 2 + Math.sin(a) * r, vx: 0, vy: 0,
-             sp: 0.012 + Math.random() * 0.022, size: 0.6 + Math.random() * 2.2,
-             hue: 36 + Math.random() * 16, alpha: 0.35 + Math.random() * 0.65 };
+  /* ── 天空预渲染：渐变 / 月亮 / 暗角 / 星星 / 云 / 远山 ── */
+  function buildSky(){
+    var i;
+    skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+    skyGrad.addColorStop(0, '#05060f'); skyGrad.addColorStop(0.55, '#150a10'); skyGrad.addColorStop(1, '#3a1410');
+    moonX = W * 0.70; moonY = H * 0.30; moonR = S * 0.17;
+    moonGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.5, moonX, moonY, moonR * 3.4);
+    moonGlow.addColorStop(0, 'rgba(255,230,170,0.38)'); moonGlow.addColorStop(1, 'rgba(255,230,170,0)');
+    moonBody = ctx.createRadialGradient(moonX - moonR * 0.3, moonY - moonR * 0.3, moonR * 0.1, moonX, moonY, moonR);
+    moonBody.addColorStop(0, '#fff7de'); moonBody.addColorStop(0.75, '#f2dca2'); moonBody.addColorStop(1, '#d4ad62');
+    vig = ctx.createRadialGradient(W / 2, H / 2, S * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.55)');
+    stars = [];
+    var n = Math.min(140, Math.max(50, Math.floor(W * H / 8000)));
+    for (i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H * 0.9,
+      r: 0.5 + Math.random() * 1.4, ph: Math.random() * TAU, sp: 0.8 + Math.random() * 2.2 });
+    clouds = [];
+    for (i = 0; i < 7; i++) clouds.push(makeCloud());
+    buildMountains();
   }
-  function initParts(){
-    var n = Math.min(160, Math.max(50, Math.floor(W * H / 6500))), i;
-    parts = [];
-    for (i = 0; i < n; i++) parts.push(makePart());
-  }
-  sizeCanvas(); initParts();
-
-  function loop(){
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
-      if (mode === 'gather') {                 /* 金色真气螺旋汇聚 */
-        var dx = p.x - W / 2, dy = p.y - H / 2;
-        var ang = Math.atan2(dy, dx) + 0.035;
-        var d = Math.sqrt(dx * dx + dy * dy) * (1 - p.sp);
-        p.x = W / 2 + Math.cos(ang) * d;
-        p.y = H / 2 + Math.sin(ang) * d;
-      } else {                                /* 掌名砸落：粒子爆炸四散 */
-        p.x += p.vx; p.y += p.vy;
-        p.vx *= 0.97; p.vy *= 0.97;
-        p.alpha *= 0.985;
-      }
-      ctx.beginPath();
-      ctx.fillStyle = 'hsla(' + p.hue + ',78%,' + (52 + p.size * 9) + '%,' + p.alpha + ')';
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
+  function makeCloud(){                       /* 云预渲染到离屏画布，每帧只 drawImage，手机也流畅 */
+    var w = S * (0.38 + Math.random() * 0.35), h = w * 0.34;
+    var c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h);
+    var g = c.getContext('2d'), blobs = 5 + Math.floor(Math.random() * 4), k;
+    for (k = 0; k < blobs; k++) {
+      var bx = w * (0.12 + 0.76 * k / (blobs - 1)), by = h * (0.55 + (Math.random() - 0.5) * 0.3);
+      var br = h * (0.28 + Math.random() * 0.34);
+      var rg = g.createRadialGradient(bx, by, 0, bx, by, br);
+      rg.addColorStop(0, 'rgba(255,225,170,0.55)'); rg.addColorStop(1, 'rgba(255,225,170,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fill();
     }
-    rafId = requestAnimationFrame(loop);
+    return { img: c, w: w, h: h, x: Math.random() * W, y: H * (0.08 + Math.random() * 0.75),
+      vx: (8 + Math.random() * 14) * (Math.random() < 0.5 ? -1 : 1), a: 0.22 + Math.random() * 0.3, front: Math.random() < 0.3 };
   }
-  rafId = requestAnimationFrame(loop);
-  window.addEventListener('resize', function(){ sizeCanvas(); if (mode === 'gather') initParts(); });
+  function buildMountains(){                  /* 底部远山剪影 */
+    var h = Math.ceil(H * 0.26), n = 40;
+    mtImg = document.createElement('canvas'); mtImg.width = Math.ceil(W); mtImg.height = h;
+    var g = mtImg.getContext('2d');
+    function layer(color, base, amp, seed){
+      var i;
+      g.fillStyle = color; g.beginPath(); g.moveTo(0, h);
+      for (i = 0; i <= n; i++) {
+        var y = h * (base - amp * (0.5 + 0.5 * Math.sin(i * 1.9 + seed)) * (0.55 + 0.45 * Math.sin(i * 0.63 + seed * 2)));
+        g.lineTo(W * i / n, y);
+      }
+      g.lineTo(W, h); g.closePath(); g.fill();
+    }
+    layer('#1a0e12', 0.70, 0.60, 1.3);
+    layer('#0a0608', 0.86, 0.55, 4.1);
+  }
+
+  /* ── 轨迹：Catmull-Rom 样条 → 细分折线 → 累计弧长（屏幕像素）── */
+  function buildPath(){
+    var n = WAY.length, i, k, SUB = 24;
+    pathPts = []; cumLen = [0];
+    for (i = 0; i < n - 1; i++) {
+      var p0 = WAY[Math.max(0, i - 1)], p1 = WAY[i], p2 = WAY[i + 1], p3 = WAY[Math.min(n - 1, i + 2)];
+      for (k = 0; k < SUB; k++) {
+        var t = k / SUB, t2 = t * t, t3 = t2 * t;
+        pathPts.push(
+          ox + scale * 0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          oy + scale * 0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3));
+      }
+    }
+    pathPts.push(ox + WAY[n - 1][0] * scale, oy + WAY[n - 1][1] * scale);
+    for (i = 1; i < pathPts.length / 2; i++) {
+      var dx = pathPts[i * 2] - pathPts[i * 2 - 2], dy = pathPts[i * 2 + 1] - pathPts[i * 2 - 1];
+      cumLen.push(cumLen[i - 1] + Math.sqrt(dx * dx + dy * dy));
+    }
+    pathLen = cumLen[cumLen.length - 1];
+    speed = (pathLen + (N * GAP + 120) * scale) / FLIGHT;   /* 保证龙尾也能完全滑出屏幕 */
+  }
+  /* 弧长 d 处的坐标与切线；超出两端时沿端点方向直线延伸 */
+  function pointAt(d){
+    var m = cumLen.length, dx, dy, L;
+    if (d <= 0) {
+      dx = pathPts[2] - pathPts[0]; dy = pathPts[3] - pathPts[1]; L = Math.sqrt(dx * dx + dy * dy) || 1;
+      return { x: pathPts[0] + dx / L * d, y: pathPts[1] + dy / L * d, tx: dx / L, ty: dy / L };
+    }
+    if (d >= pathLen) {
+      var e = (m - 1) * 2;
+      dx = pathPts[e] - pathPts[e - 2]; dy = pathPts[e + 1] - pathPts[e - 1]; L = Math.sqrt(dx * dx + dy * dy) || 1;
+      return { x: pathPts[e] + dx / L * (d - pathLen), y: pathPts[e + 1] + dy / L * (d - pathLen), tx: dx / L, ty: dy / L };
+    }
+    var lo = 0, hi = m - 1;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (cumLen[mid] <= d) lo = mid; else hi = mid; }
+    dx = pathPts[hi * 2] - pathPts[lo * 2]; dy = pathPts[hi * 2 + 1] - pathPts[lo * 2 + 1];
+    L = Math.sqrt(dx * dx + dy * dy) || 1;
+    var f = (d - cumLen[lo]) / ((cumLen[hi] - cumLen[lo]) || 1);
+    return { x: pathPts[lo * 2] + dx * f, y: pathPts[lo * 2 + 1] + dy * f, tx: dx / L, ty: dy / L };
+  }
+  /* 第 i 节身体在头部弧长为 s 时的位置（叠加正弦摆动，越靠尾部摆幅越大）*/
+  function segAt(s, i, time){
+    var q = pointAt(s - i * gapPx);
+    var wig = Math.sin(time * 9 - i * 0.42) * headR * (0.10 + 0.55 * i / N);
+    return { x: q.x - q.ty * wig, y: q.y + q.tx * wig, tx: q.tx, ty: q.ty };
+  }
+
+  /* ── 绘制龙：第一遍光晕（叠加发光），第二遍身体（尾→头，头压在最上面）── */
+  function drawDragon(s, time, alpha){
+    var i, p, f, r, nx, ny, fh;
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = N - 1; i >= 0; i--) {
+      p = segAt(s, i, time); f = i / N;
+      r = headR * (0.92 - 0.45 * f);
+      ctx.fillStyle = 'rgba(255,186,70,' + (0.085 * alpha) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.4, 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (i = N - 1; i >= 1; i--) {
+      p = segAt(s, i, time); f = i / N;
+      r = headR * (0.92 - 0.45 * f);
+      if (i > N - 7) r *= (N - i) / 7;                        /* 尾尖收细 */
+      nx = -p.ty; ny = p.tx;
+      if (ny < 0) { nx = -nx; ny = -ny; }                     /* 法线统一朝屏幕下方：腿在下、鳍在上 */
+      if (i % 2 === 0 && i > 1 && i < N - 8) {                /* 背鳍 */
+        fh = r * (1.9 + 0.35 * Math.sin(time * 9 - i * 0.42));
+        ctx.fillStyle = 'rgba(212,48,32,' + (0.92 * alpha) + ')';
+        ctx.beginPath();
+        ctx.moveTo(p.x - nx * r * 0.45 + p.tx * r * 0.55, p.y - ny * r * 0.45 + p.ty * r * 0.55);
+        ctx.lineTo(p.x - nx * fh + p.tx * r * 0.1, p.y - ny * fh + p.ty * r * 0.1);
+        ctx.lineTo(p.x - nx * r * 0.45 - p.tx * r * 0.65, p.y - ny * r * 0.45 - p.ty * r * 0.65);
+        ctx.closePath(); ctx.fill();
+      }
+      if (i === 5 || i === 14) drawLegs(p, r, nx, ny, alpha, time);
+      ctx.fillStyle = 'hsla(' + (46 - 26 * f) + ',92%,' + (58 - 9 * f - (i % 2) * 6) + '%,' + alpha + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,200,' + (0.28 * alpha) + ')';   /* 腹部高光 */
+      ctx.beginPath(); ctx.arc(p.x + nx * r * 0.38, p.y + ny * r * 0.38, r * 0.42, 0, TAU); ctx.fill();
+    }
+    drawHead(segAt(s, 0, time), time, alpha);
+  }
+
+  function drawLegs(p, r, nx, ny, alpha, time){              /* 三爪 */
+    var bx = p.x + nx * r * 0.6, by = p.y + ny * r * 0.6, k, sw;
+    ctx.strokeStyle = 'rgba(255,228,165,' + (0.95 * alpha) + ')';
+    ctx.lineWidth = Math.max(1.5, r * 0.2); ctx.lineCap = 'round';
+    for (k = -1; k <= 1; k++) {
+      sw = Math.sin(time * 9 + k * 0.6) * r * 0.18;
+      ctx.beginPath(); ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx + nx * r * 0.8 + p.tx * k * r * 0.45, by + ny * r * 0.8 + sw,
+                           bx + nx * r * 1.45 + p.tx * k * r * 0.95, by + ny * r * 1.55 + sw * 1.5);
+      ctx.stroke();
+    }
+  }
+  function drawHead(h, time, alpha){                          /* 头：鬃毛、角、吻、眼、须 */
+    var r = headR, k, th, fl = 1 + 0.1 * Math.sin(time * 12), wv;
+    ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(Math.atan2(h.ty, h.tx));
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255,200,90,' + (0.16 * alpha) + ')';
+    ctx.beginPath(); ctx.arc(r * 0.3, 0, r * 2.6, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(206,48,32,' + alpha + ')';
+    for (k = 0; k < 6; k++) {                                 /* 鬃毛 */
+      th = -2.9 + k * 0.38;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(th) * r * 0.5 - Math.sin(th) * r * 0.22, Math.sin(th) * r * 0.5 + Math.cos(th) * r * 0.22);
+      ctx.lineTo(Math.cos(th + 0.1) * r * 1.9 * fl, Math.sin(th + 0.1) * r * 1.9 * fl);
+      ctx.lineTo(Math.cos(th) * r * 0.5 + Math.sin(th) * r * 0.22, Math.sin(th) * r * 0.5 - Math.cos(th) * r * 0.22);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = '#ffe9b5'; ctx.lineWidth = r * 0.16; ctx.lineCap = 'round';   /* 角 */
+    ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.6); ctx.quadraticCurveTo(-r * 1.1, -r * 1.45, -r * 2.0, -r * 1.1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r * 0.45, -r * 0.35); ctx.quadraticCurveTo(-r * 1.4, -r * 0.95, -r * 2.3, -r * 0.45); ctx.stroke();
+    ctx.fillStyle = 'hsl(44,92%,60%)'; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r * 0.9, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'hsl(36,90%,52%)'; ctx.beginPath(); ctx.ellipse(r * 1.15, r * 0.3, r * 0.72, r * 0.26, 0.08, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'hsl(40,95%,66%)'; ctx.beginPath(); ctx.ellipse(r * 1.0, r * 0.02, r * 0.88, r * 0.5, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'hsl(30,90%,38%)'; ctx.beginPath(); ctx.arc(r * 1.78, -r * 0.14, r * 0.11, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'hsl(5,85%,30%)'; ctx.lineWidth = r * 0.09;
+    ctx.beginPath(); ctx.moveTo(r * 1.86, r * 0.02); ctx.lineTo(r * 1.05, r * 0.1); ctx.stroke();
+    ctx.fillStyle = '#fff8dc'; ctx.beginPath(); ctx.arc(r * 0.5, -r * 0.3, r * 0.21, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(r * 0.56, -r * 0.3, r * 0.1, 0, TAU); ctx.fill();
+    wv = Math.sin(time * 11) * r * 0.25;                      /* 龙须随时间飘动 */
+    ctx.strokeStyle = 'rgba(255,235,180,' + (0.9 * alpha) + ')'; ctx.lineWidth = r * 0.07;
+    ctx.beginPath(); ctx.moveTo(r * 1.6, -r * 0.1);
+    ctx.bezierCurveTo(r * 2.4, -r * 0.9 + wv, r * 3.3, r * 0.3 - wv, r * 4.2, -r * 0.3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r * 1.6, r * 0.2);
+    ctx.bezierCurveTo(r * 2.3, r * 1.0 - wv, r * 3.4, -r * 0.1 + wv, r * 4.3, r * 0.5); ctx.stroke();
+    ctx.restore();
+  }
+  /* ── 金色粒子（尾迹 / 龙息 / 砸落迸发）── */
+  function emit(x, y, vx, vy, r, life, hue){
+    if (sparks.length > 240) sparks.shift();
+    sparks.push({ x: x, y: y, vx: vx, vy: vy, r: r, life: life, max: life, hue: hue });
+  }
+  function drawSparks(dt){
+    var i, p, k;
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = sparks.length - 1; i >= 0; i--) {
+      p = sparks[i];
+      p.life -= dt;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
+      p.vx *= 0.97; p.vy = p.vy * 0.97 - 0.025 * scale;         /* 轻微上飘 */
+      k = p.life / p.max;
+      ctx.fillStyle = 'hsla(' + p.hue + ',95%,68%,' + k + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * k), 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ── 主循环：天空 → 星星 → 月亮 → 远山 → 背景云 → 龙 + 尾迹 → 粒子 → 前景云 → 暗角 ── */
+  function frame(ts){
+    if (!intro.parentNode) return;                           /* 遮罩已移除则停止 */
+    if (!startTs) startTs = ts;
+    var time = (ts - startTs) / 1000;
+    var dt = frame.last ? Math.min(0.05, (ts - frame.last) / 1000) : 0.016;
+    frame.last = ts;
+    var ft = time / FLIGHT;
+    var alpha = ft > 0.9 ? Math.max(0, (1 - ft) / 0.1) : 1;      /* 飞行末段淡出 */
+    var s = speed * time, i, c, st, tail, hd;
+
+    ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff3d6';
+    for (i = 0; i < stars.length; i++) {
+      st = stars[i];
+      ctx.globalAlpha = 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(time * st.sp + st.ph));
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = moonGlow; ctx.beginPath(); ctx.arc(moonX, moonY, moonR * 3.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = moonBody; ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, TAU); ctx.fill();
+    if (mtImg) ctx.drawImage(mtImg, 0, H - mtImg.height);
+    for (i = 0; i < clouds.length; i++) {
+      c = clouds[i];
+      c.x += c.vx * dt;
+      if (c.x > W + 10) c.x = -c.w - 10; else if (c.x < -c.w - 10) c.x = W + 10;
+      if (!c.front) { ctx.globalAlpha = c.a; ctx.drawImage(c.img, c.x, c.y); }
+    }
+    ctx.globalAlpha = 1;
+    if (alpha > 0) {
+      drawDragon(s, time, alpha);
+      tail = segAt(s, N - 1, time);
+      for (i = 0; i < 2; i++) emit(tail.x + (Math.random() - 0.5) * headR, tail.y + (Math.random() - 0.5) * headR,
+        (Math.random() - 0.5) * 1.5 * scale, (Math.random() - 0.5) * 1.5 * scale - 0.5 * scale,
+        (0.6 + Math.random() * 1.6) * scale, 0.6 + Math.random() * 0.7, 36 + Math.random() * 16);
+      hd = segAt(s, 0, time);
+      emit(hd.x + hd.tx * headR * 1.8, hd.y + hd.ty * headR * 1.8,
+        hd.tx * (1.5 + Math.random() * 2.5) * scale + (Math.random() - 0.5) * scale,
+        hd.ty * (1.5 + Math.random() * 2.5) * scale + (Math.random() - 0.5) * scale,
+        (0.5 + Math.random() * 1.4) * scale, 0.4 + Math.random() * 0.5, 40 + Math.random() * 12);
+    }
+    drawSparks(dt);
+    for (i = 0; i < clouds.length; i++) {
+      c = clouds[i];
+      if (c.front) { ctx.globalAlpha = c.a * 0.8; ctx.drawImage(c.img, c.x, c.y); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  rafId = requestAnimationFrame(frame);
 
   function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
 
-  /* 十八掌连击：掌名逐一高速闪现 */
+  /* 十八掌连击：掌名逐一高速闪现（龙盘旋时同步）*/
   var moveEl = document.getElementById('introMove');
   function startCombo(){
     var i = 0;
     comboIv = setInterval(function(){
       if (moveEl) {
-        moveEl.textContent = MOVES[i][0];
+        moveEl.textContent = MOVE_LIST[i][0];
         moveEl.classList.remove('flash');
         void moveEl.offsetWidth;              /* 强制重排以重启动画 */
         moveEl.classList.add('flash');
       }
       i++;
-      if (i >= MOVES.length) { clearInterval(comboIv); comboIv = null; }
-    }, 70);
+      if (i >= MOVE_LIST.length) { clearInterval(comboIv); comboIv = null; }
+    }, 60);
   }
 
-  /* 掌名砸落：粒子爆炸 + 冲击波 + 闪光 + 震屏 */
+  /* 掌名砸落：冲击波 + 闪光 + 震屏 + 中心金色粒子迸发 */
   function slam(){
-    mode = 'burst';
-    for (var j = 0; j < parts.length; j++) {
-      var q = parts[j], a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 9;
-      q.x = W / 2 + (Math.random() - 0.5) * 40;
-      q.y = H / 2 + (Math.random() - 0.5) * 40;
-      q.vx = Math.cos(a) * v; q.vy = Math.sin(a) * v;
-    }
+    var k, a, v;
     intro.classList.remove('phase-moves');
     intro.classList.add('phase-title');
+    for (k = 0; k < 120; k++) {
+      a = Math.random() * TAU; v = (2 + Math.random() * 10) * scale * 1.1;
+      emit(W / 2, H / 2, Math.cos(a) * v, Math.sin(a) * v,
+        (0.7 + Math.random() * 2.4) * scale, 0.7 + Math.random() * 0.9, 36 + Math.random() * 16);
+    }
   }
 
+  /* 收尾：淡出 → 恢复页面滚动 → 650ms 后彻底移除遮罩（多层保险，确保一定关闭）*/
   function finish(){
-    if (intro.classList.contains('out')) return;
+    if (finished) return;
+    finished = true;
     intro.classList.add('out');
     document.body.classList.remove('intro-lock');
     if (comboIv) { clearInterval(comboIv); comboIv = null; }
     for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
-    setTimeout(function(){
+    setTimeout(function(){                                    /* 淡出期间画面继续动，650ms 后彻底移除 */
       if (rafId) cancelAnimationFrame(rafId);
-      intro.remove();
+      kill();
     }, 650);
   }
   intro.addEventListener('click', finish);    /* 点击任意处立即跳过 */
+  window.addEventListener('pagehide', finish); /* 切页/关闭时也确保解除滚动锁 */
 
-  /* 时间轴（总时长约 4 秒）*/
-  later(function(){ intro.classList.add('play'); }, 80);                        /* 0.1s 龍影浮现 */
-  later(function(){ intro.classList.add('phase-moves'); startCombo(); }, 1050); /* 1.1s 十八掌连击 */
-  later(slam, 2350);                                                            /* 2.4s 掌名砸落 */
-  later(finish, 3600);                                                          /* 3.6s 落幕淡出 */
+  /* 时间轴（总时长约 4.2 秒）：0s 金龙入场 → 1.0s 盘旋 + 十八掌连击 → 2.25s 掌名砸落 → 3.5s 淡出 */
+  later(function(){ intro.classList.add('phase-moves'); startCombo(); }, 1000);
+  later(slam, 2250);
+  later(finish, 3500);
 })();
 
 </script>

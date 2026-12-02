@@ -190,7 +190,7 @@ footer{text-align:center;padding:60px 0 34px;color:#7d6c4e;font-size:14px;line-h
 @keyframes comboFlash{0%{opacity:0;transform:scale(.55)}30%{opacity:1;transform:scale(1.06)}100%{opacity:0;transform:scale(1.3)}}
 body.shake{animation:shake .28s}
 @keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-4px,-2px)}}
-/* ── 开场动画：金龙腾云 · 十八掌连击 · 掌名砸落（约4秒）──
+/* ── 开场动画：金龙腾云 · 十八掌连击 · 迎面飞来 · 中心爆炸 · 掌名砸落（约5秒）──
    注意：必须用 #intro 选择器。页面正文有 <p class="intro">，类名 .intro 已被占用，
    误用 .intro 会让正文段落变成全屏黑底固定层，动画结束后黑屏不消失。 */
 body.intro-lock{overflow:hidden}
@@ -250,7 +250,7 @@ body.intro-lock{overflow:hidden}
 </head>
 <body>
 
-<!-- ═══ 开场动画：金龙腾云 · 十八掌连击 · 掌名砸落（每次访问播放，约4秒，点击任意处跳过）═══ -->
+<!-- ═══ 开场动画：金龙腾云 · 十八掌连击 · 迎面飞来 · 中心爆炸 · 掌名砸落（每次访问播放，约5秒，点击任意处跳过）═══ -->
 <div id="intro">
   <canvas id="introCanvas"></canvas>
   <div class="fx-ring"></div>
@@ -615,9 +615,9 @@ function play18(){
   }, 240);
 }
 
-/* ═══ 开场动画：金龙腾云 · 十八掌连击 · 掌名砸落（约4秒）═══
+/* ═══ 开场动画：金龙腾云 · 十八掌连击 · 迎面飞来 · 中心爆炸 · 掌名砸落（约5秒）═══
    每次访问播放；点击任意处可跳过；系统开启"减少动态效果"时自动跳过。
-   龙由 Canvas 实时绘制：沿 Catmull-Rom 样条轨迹飞行（穿云入场 → 绕月盘旋一周 → 右上冲天而去），
+   龙由 Canvas 实时绘制：沿 Catmull-Rom 样条轨迹飞行（穿云入场 → 绕中心盘旋一周 → 螺旋收拢、迎面放大冲向中心 → 爆裂消失），
    身体各节按弧长依次落在轨迹上并叠加正弦摆动形成"游动"感；尾迹与龙须持续迸发金色粒子。 */
 (function(){
   var intro = document.getElementById('intro');
@@ -633,16 +633,20 @@ function play18(){
   var skyGrad = null, moonGlow = null, moonBody = null, vig = null, mtImg = null;
   var moonX = 0, moonY = 0, moonR = 0, headR = 0, gapPx = 0;
   var stars = [], clouds = [], sparks = [];
-  var pathPts = [], cumLen = [], pathLen = 0, speed = 0;
-  var rafId = null, comboIv = null, timers = [], startTs = 0, finished = false;
+  var pathPts = [], cumLen = [], pathLen = 0, spiralStart = 0, v1 = 0, v2 = 0;
+  var rafId = null, comboIv = null, timers = [], startTs = 0, finished = false, boomed = false, boomTime = 0;
 
   /* ── 可调参数 ── */
-  var FLIGHT = 3.4;                         /* 龙飞行时长（秒）*/
+  var T_LOOP = 2.2;                         /* 盘旋结束、开始冲向中心的时刻（秒）*/
+  var FLIGHT = 3.0;                         /* 龙头抵达中心并爆炸的时刻（秒）*/
+  var ZOOM_MAX = 2.2;                       /* 迎面飞来时的最大放大倍数 */
   var N = 46, GAP = 20, HEAD_R = 30;        /* 身体节数 / 节距 / 头半径（虚拟单位）*/
-  /* 飞行轨迹路径点（虚拟坐标）：S 形入场 → 绕中心盘旋一周 → 右上冲天 */
+  /* 飞行轨迹路径点（虚拟坐标，画面中心为 500,500）：
+     左下穿云入场 → S 形 → 顺时针盘旋一周 → 螺旋收拢冲向中心 → 爆炸 */
   var WAY = [[-250, 650], [80, 400], [280, 620], [500, 400],
              [690, 500], [620, 690], [430, 670], [350, 500], [460, 320], [660, 350],
-             [840, 230], [1080, -40], [1320, -330]];
+             [670, 500], [565, 613], [450, 587], [425, 500], [472, 452], [520, 470], [500, 500]];
+  var SPIRAL_IDX = 9;                       /* 螺旋段起点在 WAY 中的下标（即盘旋终点）*/
   var FALLBACK = [['亢龙有悔'],['飞龙在天'],['见龙在田'],['鸿渐于陆'],['潜龙勿用'],['利涉大川'],['突如其来'],['震惊百里'],
                   ['或跃在渊'],['双龙取水'],['鱼跃于渊'],['时乘六龙'],['密云不雨'],['损则有孚'],['龙战于野'],['履霜冰至'],['羝羊触藩'],['神龙摆尾']];
   var MOVE_LIST = (typeof MOVES !== 'undefined' && MOVES && MOVES.length) ? MOVES : FALLBACK;
@@ -727,7 +731,9 @@ function play18(){
       cumLen.push(cumLen[i - 1] + Math.sqrt(dx * dx + dy * dy));
     }
     pathLen = cumLen[cumLen.length - 1];
-    speed = (pathLen + (N * GAP + 120) * scale) / FLIGHT;   /* 保证龙尾也能完全滑出屏幕 */
+    spiralStart = cumLen[Math.min(SPIRAL_IDX * SUB, cumLen.length - 1)];
+    v1 = spiralStart / T_LOOP;                              /* 入场 + 盘旋：匀速 */
+    v2 = (pathLen - spiralStart) / (FLIGHT - T_LOOP);       /* 螺旋冲向中心：减速蓄力 */
   }
   /* 弧长 d 处的坐标与切线；超出两端时沿端点方向直线延伸 */
   function pointAt(d){
@@ -755,44 +761,63 @@ function play18(){
     return { x: q.x - q.ty * wig, y: q.y + q.tx * wig, tx: q.tx, ty: q.ty };
   }
 
-  /* ── 绘制龙：第一遍光晕（叠加发光），第二遍身体（尾→头，头压在最上面）── */
-  function drawDragon(s, time, alpha){
-    var i, p, f, r, nx, ny, fh;
-    ctx.globalCompositeOperation = 'lighter';
-    for (i = N - 1; i >= 0; i--) {
-      p = segAt(s, i, time); f = i / N;
-      r = headR * (0.92 - 0.45 * f);
-      ctx.fillStyle = 'rgba(255,186,70,' + (0.085 * alpha) + ')';
-      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.4, 0, TAU); ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    for (i = N - 1; i >= 1; i--) {
-      p = segAt(s, i, time); f = i / N;
-      r = headR * (0.92 - 0.45 * f);
-      if (i > N - 7) r *= (N - i) / 7;                        /* 尾尖收细 */
-      nx = -p.ty; ny = p.tx;
-      if (ny < 0) { nx = -nx; ny = -ny; }                     /* 法线统一朝屏幕下方：腿在下、鳍在上 */
-      if (i % 2 === 0 && i > 1 && i < N - 8) {                /* 背鳍 */
-        fh = r * (1.9 + 0.35 * Math.sin(time * 9 - i * 0.42));
-        ctx.fillStyle = 'rgba(212,48,32,' + (0.92 * alpha) + ')';
-        ctx.beginPath();
-        ctx.moveTo(p.x - nx * r * 0.45 + p.tx * r * 0.55, p.y - ny * r * 0.45 + p.ty * r * 0.55);
-        ctx.lineTo(p.x - nx * fh + p.tx * r * 0.1, p.y - ny * fh + p.ty * r * 0.1);
-        ctx.lineTo(p.x - nx * r * 0.45 - p.tx * r * 0.65, p.y - ny * r * 0.45 - p.ty * r * 0.65);
-        ctx.closePath(); ctx.fill();
-      }
-      if (i === 5 || i === 14) drawLegs(p, r, nx, ny, alpha, time);
-      ctx.fillStyle = 'hsla(' + (46 - 26 * f) + ',92%,' + (58 - 9 * f - (i % 2) * 6) + '%,' + alpha + ')';
-      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(255,240,200,' + (0.28 * alpha) + ')';   /* 腹部高光 */
-      ctx.beginPath(); ctx.arc(p.x + nx * r * 0.38, p.y + ny * r * 0.38, r * 0.42, 0, TAU); ctx.fill();
-    }
-    drawHead(segAt(s, 0, time), time, alpha);
+  /* ── 身体半径：头粗尾细，尾尖收成一点 ── */
+  function bodyR(i){
+    var r = headR * (0.92 - 0.45 * i / N);
+    return i > N - 7 ? r * (N - i) / 7 : r;
+  }
+  function downNormal(p){                                    /* 法线统一朝屏幕下方：腿在下、鳍在上 */
+    var nx = -p.ty, ny = p.tx;
+    if (ny < 0) { nx = -nx; ny = -ny; }
+    return { x: nx, y: ny };
   }
 
-  function drawLegs(p, r, nx, ny, alpha, time){              /* 三爪 */
-    var bx = p.x + nx * r * 0.6, by = p.y + ny * r * 0.6, k, sw;
-    ctx.strokeStyle = 'rgba(255,228,165,' + (0.95 * alpha) + ')';
+  /* ── 绘制龙：光晕 → 背鳍 / 爪（压在身体下）→ 缎带身体 + 鳞纹 → 头 ── */
+  function drawDragon(s, time, alpha){
+    var i, p, r, d, fh, ang, pts = [];
+    for (i = 0; i <= N; i++) pts.push(segAt(s, i, time));
+
+    ctx.globalCompositeOperation = 'lighter';                /* 第一遍：金色光晕 */
+    for (i = N; i >= 0; i -= 2) {
+      p = pts[i]; r = bodyR(i);
+      ctx.fillStyle = 'rgba(255,186,70,' + (0.07 * alpha) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.3 + headR * 0.25, 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    for (i = 2; i <= N - 8; i += 2) {                        /* 背鳍 */
+      p = pts[i]; r = bodyR(i); d = downNormal(p);
+      fh = r * (1.7 + 0.3 * Math.sin(time * 9 - i * 0.42));
+      ctx.fillStyle = 'rgba(206,44,32,' + (0.95 * alpha) + ')';
+      ctx.beginPath();
+      ctx.moveTo(p.x + d.x * r * 0.3, p.y + d.y * r * 0.3);
+      ctx.lineTo(p.x - d.x * fh + p.tx * r * 1.1, p.y - d.y * fh + p.ty * r * 1.1);
+      ctx.lineTo(p.x - d.x * r * 0.5 + p.tx * r * 1.7, p.y - d.y * r * 0.5 + p.ty * r * 1.7);
+      ctx.closePath(); ctx.fill();
+    }
+    drawLegs(pts[10], bodyR(10), time);                      /* 前后两对爪 */
+    drawLegs(pts[26], bodyR(26), time);
+
+    ctx.beginPath();                                         /* 缎带身体：沿脊柱两侧各偏移一个半径 */
+    for (i = 0; i <= N; i++) { p = pts[i]; r = bodyR(i);
+      if (i === 0) ctx.moveTo(p.x - p.ty * r, p.y + p.tx * r); else ctx.lineTo(p.x - p.ty * r, p.y + p.tx * r); }
+    for (i = N; i >= 0; i--) { p = pts[i]; r = bodyR(i); ctx.lineTo(p.x + p.ty * r, p.y - p.tx * r); }
+    ctx.closePath();
+    ctx.fillStyle = '#e6b03a'; ctx.fill();
+    ctx.lineWidth = Math.max(1, headR * 0.07); ctx.strokeStyle = 'rgba(110,60,10,0.5)'; ctx.stroke();
+    ctx.save(); ctx.clip();                                  /* 鳞纹：裁剪到身体内部 */
+    ctx.lineWidth = Math.max(1, headR * 0.06); ctx.strokeStyle = 'rgba(120,66,10,0.4)';
+    for (i = 1; i < N; i += 2) {
+      p = pts[i]; r = bodyR(i); ang = Math.atan2(p.ty, p.tx);
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.74, ang + Math.PI / 2, ang + Math.PI * 1.5); ctx.stroke();
+    }
+    ctx.restore();
+    drawHead(pts[0], time, alpha);                           /* 头最后画，压在最上面 */
+  }
+
+  function drawLegs(p, r, time){                             /* 三爪（画在身体下层，从腹下伸出）*/
+    var d = downNormal(p), nx = d.x, ny = d.y, bx = p.x + nx * r * 0.5, by = p.y + ny * r * 0.5, k, sw;
+    ctx.strokeStyle = 'rgba(255,228,165,0.95)';
     ctx.lineWidth = Math.max(1.5, r * 0.2); ctx.lineCap = 'round';
     for (k = -1; k <= 1; k++) {
       sw = Math.sin(time * 9 + k * 0.6) * r * 0.18;
@@ -825,8 +850,8 @@ function play18(){
     ctx.fillStyle = 'hsl(36,90%,52%)'; ctx.beginPath(); ctx.ellipse(r * 1.15, r * 0.3, r * 0.72, r * 0.26, 0.08, 0, TAU); ctx.fill();
     ctx.fillStyle = 'hsl(40,95%,66%)'; ctx.beginPath(); ctx.ellipse(r * 1.0, r * 0.02, r * 0.88, r * 0.5, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = 'hsl(30,90%,38%)'; ctx.beginPath(); ctx.arc(r * 1.78, -r * 0.14, r * 0.11, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'hsl(5,85%,30%)'; ctx.lineWidth = r * 0.09;
-    ctx.beginPath(); ctx.moveTo(r * 1.86, r * 0.02); ctx.lineTo(r * 1.05, r * 0.1); ctx.stroke();
+    ctx.fillStyle = 'hsl(34,86%,42%)'; ctx.beginPath(); ctx.ellipse(r * 0.95, r * 0.66, r * 0.74, r * 0.2, 0.36, 0, TAU); ctx.fill();   /* 下颌张口 */
+    ctx.fillStyle = 'hsl(4,80%,40%)'; ctx.beginPath(); ctx.ellipse(r * 1.08, r * 0.5, r * 0.6, r * 0.14, 0.22, 0, TAU); ctx.fill();     /* 口腔 */
     ctx.fillStyle = '#fff8dc'; ctx.beginPath(); ctx.arc(r * 0.5, -r * 0.3, r * 0.21, 0, TAU); ctx.fill();
     ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(r * 0.56, -r * 0.3, r * 0.1, 0, TAU); ctx.fill();
     wv = Math.sin(time * 11) * r * 0.25;                      /* 龙须随时间飘动 */
@@ -839,7 +864,7 @@ function play18(){
   }
   /* ── 金色粒子（尾迹 / 龙息 / 砸落迸发）── */
   function emit(x, y, vx, vy, r, life, hue){
-    if (sparks.length > 240) sparks.shift();
+    if (sparks.length > 400) sparks.shift();
     sparks.push({ x: x, y: y, vx: vx, vy: vy, r: r, life: life, max: life, hue: hue });
   }
   function drawSparks(dt){
@@ -858,18 +883,24 @@ function play18(){
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  /* ── 主循环：天空 → 星星 → 月亮 → 远山 → 背景云 → 龙 + 尾迹 → 粒子 → 前景云 → 暗角 ── */
+  /* ── 主循环：天空 → 星星 → 月亮 → 远山 → 背景云 → 龙（绕中心放大）+ 尾迹 → 粒子 → 爆炸特效 → 前景云 → 暗角 ── */
   function frame(ts){
     if (!intro.parentNode) return;                           /* 遮罩已移除则停止 */
     if (!startTs) startTs = ts;
     var time = (ts - startTs) / 1000;
     var dt = frame.last ? Math.min(0.05, (ts - frame.last) / 1000) : 0.016;
     frame.last = ts;
-    var ft = time / FLIGHT;
-    var alpha = ft > 0.9 ? Math.max(0, (1 - ft) / 0.1) : 1;      /* 飞行末段淡出 */
-    var s = speed * time, i, c, st, tail, hd;
+    if (!finished && !boomed && time >= FLIGHT) explode(time);  /* 龙头抵达中心 → 爆炸 */
+    var et = boomed ? time - boomTime : -1;                  /* 爆炸后经过的秒数 */
+    var zp = Math.min(1, Math.max(0, (time - T_LOOP) / (FLIGHT - T_LOOP)));
+    var zoom = boomed ? 1 : 1 + (ZOOM_MAX - 1) * zp * zp;    /* 迎面飞来：越靠近中心越大 */
+    var s = time <= T_LOOP ? v1 * time : spiralStart + v2 * (time - T_LOOP);
+    var sh = et >= 0 && et < 0.45 ? (1 - et / 0.45) * 12 * scale : 0;   /* 爆炸震屏幅度 */
+    var i, c, st, tail, hd;
 
-    ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (sh) ctx.translate((Math.random() - 0.5) * 2 * sh, (Math.random() - 0.5) * 2 * sh);
+    ctx.fillStyle = skyGrad; ctx.fillRect(-30, -30, W + 60, H + 60);
     ctx.fillStyle = '#fff3d6';
     for (i = 0; i < stars.length; i++) {
       st = stars[i];
@@ -887,8 +918,10 @@ function play18(){
       if (!c.front) { ctx.globalAlpha = c.a; ctx.drawImage(c.img, c.x, c.y); }
     }
     ctx.globalAlpha = 1;
-    if (alpha > 0) {
-      drawDragon(s, time, alpha);
+    ctx.save();                                             /* 龙的世界：绕画面中心放大 */
+    if (zoom > 1.001) { ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2); }
+    if (!boomed) {
+      drawDragon(s, time, 1);
       tail = segAt(s, N - 1, time);
       for (i = 0; i < 2; i++) emit(tail.x + (Math.random() - 0.5) * headR, tail.y + (Math.random() - 0.5) * headR,
         (Math.random() - 0.5) * 1.5 * scale, (Math.random() - 0.5) * 1.5 * scale - 0.5 * scale,
@@ -900,12 +933,15 @@ function play18(){
         (0.5 + Math.random() * 1.4) * scale, 0.4 + Math.random() * 0.5, 40 + Math.random() * 12);
     }
     drawSparks(dt);
+    ctx.restore();
+    if (boomed) drawBoom(et);                               /* 火球 + 冲击波 */
     for (i = 0; i < clouds.length; i++) {
       c = clouds[i];
       if (c.front) { ctx.globalAlpha = c.a * 0.8; ctx.drawImage(c.img, c.x, c.y); }
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = vig; ctx.fillRect(-30, -30, W + 60, H + 60);
+    ctx.restore();                                          /* 结束震屏 */
     rafId = requestAnimationFrame(frame);
   }
 
@@ -928,19 +964,57 @@ function play18(){
       }
       i++;
       if (i >= MOVE_LIST.length) { clearInterval(comboIv); comboIv = null; }
-    }, 60);
+    }, 75);
   }
 
-  /* 掌名砸落：冲击波 + 闪光 + 震屏 + 中心金色粒子迸发 */
-  function slam(){
+  /* ── 爆炸：龙消失，金 / 赤粒子从中心迸发，掌名砸落 ── */
+  function explode(time){
+    if (boomed) return;
+    boomed = true; boomTime = time;
+    sparks.length = 0;
     var k, a, v;
+    for (k = 0; k < 220; k++) {                               /* 金色火星 */
+      a = Math.random() * TAU; v = (2 + Math.pow(Math.random(), 0.7) * 14) * scale;
+      emit(W / 2 + (Math.random() - 0.5) * 40 * scale, H / 2 + (Math.random() - 0.5) * 40 * scale,
+        Math.cos(a) * v, Math.sin(a) * v,
+        (0.8 + Math.random() * 2.6) * scale, 0.6 + Math.random() * 1.0, 34 + Math.random() * 20);
+    }
+    for (k = 0; k < 40; k++) {                                /* 赤色火团（慢而大）*/
+      a = Math.random() * TAU; v = (0.5 + Math.random() * 3) * scale;
+      emit(W / 2, H / 2, Math.cos(a) * v, Math.sin(a) * v,
+        (3 + Math.random() * 6) * scale, 0.35 + Math.random() * 0.4, 14 + Math.random() * 14);
+    }
+    if (comboIv) { clearInterval(comboIv); comboIv = null; }
     intro.classList.remove('phase-moves');
     intro.classList.add('phase-title');
-    for (k = 0; k < 120; k++) {
-      a = Math.random() * TAU; v = (2 + Math.random() * 10) * scale * 1.1;
-      emit(W / 2, H / 2, Math.cos(a) * v, Math.sin(a) * v,
-        (0.7 + Math.random() * 2.4) * scale, 0.7 + Math.random() * 0.9, 36 + Math.random() * 16);
+    later(finish, 1450);                                      /* 掌名停留后落幕 */
+  }
+
+  /* ── 爆炸特效：核心火球 + 两道扩散冲击波（屏幕坐标，约 0.8s）── */
+  function easeOut(t){ t = Math.min(1, Math.max(0, t)); return 1 - Math.pow(1 - t, 3); }
+  function drawBoom(et){
+    if (et < 0 || et > 0.8) return;
+    var ck = Math.max(0, 1 - et / 0.34), t1 = et / 0.75, t2 = (et - 0.08) / 0.72, g;
+    ctx.globalCompositeOperation = 'lighter';
+    if (ck > 0) {                                             /* 核心火球 */
+      g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, S * 0.45);
+      g.addColorStop(0, 'rgba(255,255,246,' + (0.95 * ck) + ')');
+      g.addColorStop(0.22, 'rgba(255,216,130,' + (0.8 * ck) + ')');
+      g.addColorStop(0.55, 'rgba(255,120,40,' + (0.4 * ck) + ')');
+      g.addColorStop(1, 'rgba(255,80,20,0)');
+      ctx.fillStyle = g; ctx.fillRect(-30, -30, W + 60, H + 60);
     }
+    if (t1 < 1) {                                             /* 金色冲击波 */
+      ctx.strokeStyle = 'rgba(255,228,160,' + (0.85 * (1 - t1)) + ')';
+      ctx.lineWidth = Math.max(2, 18 * scale * (1 - t1));
+      ctx.beginPath(); ctx.arc(W / 2, H / 2, S * (0.04 + 0.85 * easeOut(t1)), 0, TAU); ctx.stroke();
+    }
+    if (t2 >= 0 && t2 < 1) {                                  /* 赤色冲击波（稍慢）*/
+      ctx.strokeStyle = 'rgba(214,72,48,' + (0.7 * (1 - t2)) + ')';
+      ctx.lineWidth = Math.max(1.5, 9 * scale * (1 - t2));
+      ctx.beginPath(); ctx.arc(W / 2, H / 2, S * (0.03 + 0.62 * easeOut(t2)), 0, TAU); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   /* 收尾：淡出 → 恢复页面滚动 → 650ms 后彻底移除遮罩（多层保险，确保一定关闭）*/
@@ -959,10 +1033,9 @@ function play18(){
   intro.addEventListener('click', finish);    /* 点击任意处立即跳过 */
   window.addEventListener('pagehide', finish); /* 切页/关闭时也确保解除滚动锁 */
 
-  /* 时间轴（总时长约 4.2 秒）：0s 金龙入场 → 1.0s 盘旋 + 十八掌连击 → 2.25s 掌名砸落 → 3.5s 淡出 */
-  later(function(){ intro.classList.add('phase-moves'); startCombo(); }, 1000);
-  later(slam, 2250);
-  later(finish, 3500);
+  /* 时间轴（总时长约 5 秒）：0s 入场 → 0.9s 盘旋 + 十八掌连击 → 2.2s 螺旋冲向中心、迎面放大 → 3.0s 爆炸 + 掌名砸落 → 4.45s 淡出 */
+  later(function(){ intro.classList.add('phase-moves'); startCombo(); }, 900);
+  later(finish, 6500);                                       /* 兜底：无论如何必须关闭 */
 })();
 
 </script>
